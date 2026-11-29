@@ -1,20 +1,23 @@
 import {
   acompanhamentosAtuais,
   statusDoPrazo,
-} from "./health";
+  dataDoPrazo,
+  dataHoje,
+} from "./health.js";
 
-export function listarAlertas(gatos, registros) {
+export function listarAlertas(gatos, registros, hoje = dataHoje()) {
   return gatos
     .flatMap((gato) => {
       const registrosDoGato = registros.filter(
         (registro) => registro.gatoId === gato.id
       );
 
-      return acompanhamentosAtuais(registrosDoGato)
+      return acompanhamentosAtuais(registrosDoGato, hoje)
         .map((registro) => ({
           ...registro,
           nomeGato: gato.nome,
-          status: statusDoPrazo(registro),
+          proximaData: dataDoPrazo(registro, hoje),
+          status: statusDoPrazo(registro, hoje),
         }))
         .filter((registro) =>
           ["vencido", "a_vencer"].includes(registro.status)

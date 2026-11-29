@@ -74,13 +74,11 @@ export const coresStatus = {
 };
 
 export function dataHoje(){
-    const data = new Date();
-
-    return [
-        data.getFullYear(),
-        String(data.getMonth() + 1).padStart(2, "0"),
-        String(data.getDate()).padStart(2, "0"),
-    ].join("-");
+    const partes = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const valor = (tipo) => partes.find((parte) => parte.type === tipo).value;
+    return `${valor("year")}-${valor("month")}-${valor("day")}`;
 }
 
 export function formatarData(data) {
@@ -93,18 +91,25 @@ function numeroDoDia(data){
     return Date.UTC(ano, mes - 1, dia) / 86400000;
 }
 
-export function statusDoPrazo(registro, hoje = dataHoje()) {
-    if (!registro.proximaData) return "sem_previsao";
+// Até o dia do cuidado, acompanha sua data. Depois, usa a próxima dose,
+// quando aplicável. Sem confirmação de realização no modelo simplificado.
+export function dataDoPrazo(registro, hoje = dataHoje()) {
+    if (registro.data >= hoje) return registro.data;
+    return ["vacina", "vermifugo"].includes(registro.tipo) ? registro.proximaData : "";
+}
 
-    const dias = numeroDoDia(registro.proximaData) - numeroDoDia(hoje);
+export function statusDoPrazo(registro, hoje = dataHoje()) {
+    const prazo = dataDoPrazo(registro, hoje);
+    if (!prazo) return "sem_previsao";
+    const dias = numeroDoDia(prazo) - numeroDoDia(hoje);
 
     if (dias < 0) return "vencido";
-    if (dias <= 30) return "a_vencer";
+    if (dias <= 5) return "a_vencer";
 
     return "em_dia";
 }
 
-export function acompanhamentosAtuais(registros){
+export function acompanhamentosAtuais(registros, hoje = dataHoje()){
     const ultimos = new Map();
 
     const ordenados = [...registros].sort(
@@ -114,7 +119,7 @@ export function acompanhamentosAtuais(registros){
     );
 
     for (const registro of ordenados) {
-        if (!["vacina", "vermifugo"].includes(registro.tipo)) continue;
+        if (registro.data >= hoje || !["vacina", "vermifugo"].includes(registro.tipo)) continue;
 
         const chave =
         registro.tipo === "vacina"
@@ -126,7 +131,7 @@ export function acompanhamentosAtuais(registros){
         }
     }
 
-    return [...ultimos.values()];
+    return [...ultimos.values(), ...registros.filter((registro) => registro.data >= hoje)];
 }
 
 export function statusGeral(registros){

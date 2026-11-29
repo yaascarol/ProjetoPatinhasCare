@@ -32,7 +32,7 @@ export default function AlertsPage() {
         </h1>
 
         <p className="mt-2 text-stone-600">
-          Prazos vencidos ou com vencimento nos próximos 30 dias.
+          Cuidados previstos nos próximos 5 dias e próximas doses vencidas.
         </p>
       </header>
 

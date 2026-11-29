@@ -109,7 +109,7 @@ export default function HealthPage() {
             <div className="my-5 flex flex-wrap gap-2">
               {acompanhamentos.length === 0 ? (
                 <p className="text-sm text-stone-600">
-                  Sem registros de vacina ou vermífugo.
+                  Sem próximos cuidados, vacinas ou vermífugos.
                 </p>
               ) : (
                 acompanhamentos.map((registro) => {

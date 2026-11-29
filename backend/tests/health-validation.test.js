@@ -21,7 +21,7 @@ test("aceita vacina válida e normaliza o título", () => {
 test("rejeita tipo, título e data inválidos", () => {
   for (const alteracao of [
     { tipo: "banho" }, { titulo: "   " }, { titulo: "x".repeat(121) },
-    { data: "" }, { data: "2024-02-30" }, { data: "3000-01-01" },
+    { data: "" }, { data: "2024-02-30" },
   ]) assert.ok(validarRegistro({ ...vacina, ...alteracao }).erro, JSON.stringify(alteracao));
 });
 
@@ -64,4 +64,12 @@ test("limpa o nome do arquivo", () => {
   assert.equal(limparNomeArquivo("../../etc/passwd"), "passwd");
   assert.equal(limparNomeArquivo('C:\\docs\\exa"me.pdf'), "exame.pdf");
   assert.equal(limparNomeArquivo(""), "anexo");
+});
+
+test("aceita datas futuras em todas as categorias de saúde", () => {
+  for (const tipo of ["consulta", "vacina", "vermifugo", "exame", "procedimento"]) {
+    const resultado = validarRegistro({ tipo, titulo: "Atendimento", data: "2099-12-10", observacoes: "Avaliação" });
+    assert.equal(resultado.erro, undefined, tipo);
+    assert.equal(resultado.dados.data, "2099-12-10");
+  }
 });

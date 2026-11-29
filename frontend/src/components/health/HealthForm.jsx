@@ -2,7 +2,7 @@ import { useContext, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { HealthContext } from "../../contexts/health-context";
-import { dataHoje, normalizarNome, tiposRegistro } from "../../utils/health";
+import { normalizarNome, tiposRegistro } from "../../utils/health";
 
 import Input from "../ui/Input";
 import Button from "../ui/Button";
@@ -115,11 +115,6 @@ export default function HealthForm({
 
     if (!tituloFinal || !data) {
       setErro("Preencha a identificação e a data do registro.");
-      return;
-    }
-
-    if (data > dataHoje()) {
-      setErro("A data do registro não pode estar no futuro.");
       return;
     }
 
@@ -302,7 +297,6 @@ export default function HealthForm({
           label={config.data}
           type="date"
           required
-          max={dataHoje()}
           value={data}
           onChange={(event) => setData(event.target.value)}
         />

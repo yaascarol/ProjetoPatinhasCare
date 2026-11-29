@@ -1,4 +1,4 @@
-import { dataValida, hojeNoBrasil } from "./cat.js";
+import { dataValida } from "./cat.js";
 
 export const tiposPermitidos = [
     "consulta",
@@ -57,10 +57,6 @@ export function validarRegistro(body, { tipo: tipoExistente } = {}) {
 
     if (typeof body.data !== "string" || !dataValida(body.data)) {
         return { erro: "Informe uma data válida para o registro." };
-    }
-
-    if (body.data > hojeNoBrasil()) {
-        return { erro: "A data do registro não pode estar no futuro." };
     }
 
     let proximaData = null;
