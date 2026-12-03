@@ -171,8 +171,8 @@ npm run db:team
 - `db:password-reset` executa `sql/004-recuperacao-senha.sql`.
 - `db:team` executa `sql/007-equipe.sql` e preserva as contas existentes. Execute depois das migrações anteriores.
 - `db:health` executa `sql/005-saude.sql`: cria `registros_saude` (consultas, vacinas, vermífugos, exames e procedimentos, com anexo opcional) e `tipos_saude` (opções de vacina, exame e procedimento). Um nome digitado em "Outro" vira opção, sem duplicar grafias como "antirrabica" e "Antirrábica".
-- "db:stories": "node scripts/init-stories.js",
-- "test:stories": "node --test tests/story-validation.test.js",
+- `db:stories` executa `sql/006-historias.sql` para preparar as tabelas do mural.
+- `test:stories` executa os testes de validação de histórias; não prepara o banco.
 
 Por fim, crie o acesso inicial:
 
@@ -182,7 +182,7 @@ npm run seed:admin
 
 Esse comando cria a responsável usando as variáveis `ADMIN_*`. Se o e-mail já existir, ele não altera sua senha. Após criar o acesso, as variáveis `ADMIN_*` podem ser retiradas do `.env` se não for executar novamente o seed. Guarde o acesso em local seguro.
 
-A senha é armazenada como hash: pgAdmin e Beekeeper permitem consultar o e-mail, mas não recuperar a senha original. A recuperação de senha ainda será implementada.
+A senha é armazenada como hash: pgAdmin e Beekeeper permitem consultar o e-mail, mas não recuperar a senha original. A recuperação de senha está implementada por link com token de uso único e expiração. O envio depende da configuração do provedor de e-mail; consulte [RECUPERACAO-SENHA.md](RECUPERACAO-SENHA.md).
 
 O armazenamento de sessões cria sua tabela automaticamente quando necessário, conforme a configuração atual. O usuário da conexão precisa ter permissão para criar e acessar essas tabelas.
 
@@ -242,7 +242,19 @@ npm run build
 
 Um build pode passar mesmo com erro de lint, pois são verificações diferentes. Nenhum deles comprova sozinho que login, banco ou upload funcionam.
 
-O backend **não tem scripts de lint ou build atualmente**: ele executa JavaScript diretamente. Seu `npm test` é apenas um placeholder que falha; ainda não há suíte automatizada configurada. Não execute os comandos do frontend dentro do backend esperando o mesmo resultado.
+O backend **não tem scripts de lint ou build atualmente**: ele executa JavaScript diretamente. Há testes automatizados configurados com o test runner nativo do Node.js. Execute dentro de `backend`:
+
+```powershell
+npm test
+```
+
+Esse comando executa os arquivos `tests/*.test.js`, que cobrem validações de gatos, saúde, histórias e equipe, além do serviço de e-mail. O teste de integração de equipe é separado:
+
+```powershell
+npm run test:team:integration
+```
+
+Consulte a preparação exigida em [EQUIPE.md](EQUIPE.md) antes de executar a integração. A existência desses testes não substitui a verificação dos fluxos completos no ambiente configurado. Os comandos de lint e build acima pertencem ao frontend.
 
 Checklist manual de Gatinhos para o repasse:
 
